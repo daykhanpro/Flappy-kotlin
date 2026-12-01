@@ -93,11 +93,11 @@ android {
         }
     }
 
-    // Kotlin faýllary göni app papkasynda
+    // Kotlin faýllary app/src papkasynda, manifest app/ içinde
     sourceSets {
         getByName("main") {
             manifest.srcFile("AndroidManifest.xml")
-            java.setSrcDirs(listOf("."))
+            java.setSrcDirs(listOf("src"))
         }
     }
 
@@ -122,8 +122,5 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
-    }
-    sourceSets.matching { it.name == "main" }.configureEach {
-        kotlin.exclude("build/**")
     }
 }
