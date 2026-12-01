@@ -1,12 +1,14 @@
 package com.partsez.flappykotlin
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.net.Uri
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -114,6 +116,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
     private val pauseBtn = RectF()
     private val soundBtn = RectF()
     private val musicBtn = RectF()
+    private val emailBtn = RectF()
     private val tmpRect = RectF()
     private val tmpPath = Path()
 
@@ -388,6 +391,23 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         return true
     }
 
+    private fun openGmail() {
+        val uri = Uri.parse("mailto:daykhanpro@gmail.com")
+        try {
+            val gmail = Intent(Intent.ACTION_SENDTO, uri)
+            gmail.setPackage("com.google.android.gm")
+            gmail.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(gmail)
+        } catch (e: Exception) {
+            try {
+                val any = Intent(Intent.ACTION_SENDTO, uri)
+                any.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(any)
+            } catch (e2: Exception) {
+            }
+        }
+    }
+
     private fun onTap(x: Float, y: Float) {
         synchronized(lock) {
             tmpRect.set(pauseBtn)
@@ -412,6 +432,12 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
                 music.enabled = musicOn
                 if (musicOn) music.start() else music.pause()
                 prefs.edit().putBoolean("music", musicOn).apply()
+                return
+            }
+            tmpRect.set(emailBtn)
+            tmpRect.inset(-6 * dens, -6 * dens)
+            if (tmpRect.contains(x, y)) {
+                openGmail()
                 return
             }
             when (state) {
@@ -609,8 +635,11 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
     private fun drawHud(c: Canvas) {
         val pad = 14 * dens
         val topY = max(topInset.toFloat(), 24 * dens) + 8 * dens
-        drawText(c, "DAYKHAN", pad, topY + 24 * dens, 22f, 0xFF8FE3FF.toInt(), cInk, Paint.Align.LEFT)
-        drawText(c, "PRO", pad, topY + 48 * dens, 22f, 0xFFFFA85A.toInt(), cInk, Paint.Align.LEFT)
+        drawText(c, "DAYKHAN", pad, topY + 24 * dens, 18f, 0xFF8FE3FF.toInt(), cInk, Paint.Align.LEFT)
+        drawText(c, "PRO", pad, topY + 48 * dens, 18f, 0xFFFFA85A.toInt(), cInk, Paint.Align.LEFT)
+        val mail = "Coder: daykhanpro@gmail.com"
+        drawText(c, mail, pad, topY + 68 * dens, 10f, Color.WHITE, cInk, Paint.Align.LEFT)
+        emailBtn.set(pad, topY + 52 * dens, pad + textPaint.measureText(mail), topY + 74 * dens)
         drawText(c, "UTUK: $score", viewW / 2f, topY + 32 * dens, 20f, Color.WHITE, cInk)
 
         val bs = 40 * dens
