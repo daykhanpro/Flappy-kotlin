@@ -74,6 +74,8 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
     private var running = false
     private val prefs = context.getSharedPreferences("flappy_kotlin", Context.MODE_PRIVATE)
     private val sfx = SoundFx()
+    private val music = MusicFx(context)
+    private var musicOn = prefs.getBoolean("music", true)
     private var best = prefs.getInt("best", 0)
     private var soundOn = prefs.getBoolean("sound", true)
 
@@ -111,12 +113,14 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
     }
     private val pauseBtn = RectF()
     private val soundBtn = RectF()
+    private val musicBtn = RectF()
     private val tmpRect = RectF()
     private val tmpPath = Path()
 
     init {
         holder.addCallback(this)
         sfx.enabled = soundOn
+        music.enabled = musicOn
         isFocusable = true
     }
 
@@ -126,6 +130,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
 
     override fun surfaceCreated(h: SurfaceHolder) {
         running = true
+        music.start()
         thread = Thread(this, "flappy-loop").also { it.start() }
     }
 
@@ -144,6 +149,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
 
     override fun surfaceDestroyed(h: SurfaceHolder) {
         running = false
+        music.pause()
         try {
             thread?.join()
         } catch (e: InterruptedException) {
@@ -166,6 +172,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
 
     fun release() {
         sfx.release()
+        music.release()
     }
 
     // =====================================================================
@@ -398,6 +405,15 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
                 prefs.edit().putBoolean("sound", soundOn).apply()
                 return
             }
+            tmpRect.set(musicBtn)
+            tmpRect.inset(-8 * dens, -8 * dens)
+            if (tmpRect.contains(x, y)) {
+                musicOn = !musicOn
+                music.enabled = musicOn
+                if (musicOn) music.start() else music.pause()
+                prefs.edit().putBoolean("music", musicOn).apply()
+                return
+            }
             when (state) {
                 State.READY -> startGame()
                 State.PLAYING -> flap()
@@ -600,8 +616,10 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         val bs = 40 * dens
         pauseBtn.set(viewW - pad - bs, topY, viewW - pad, topY + bs)
         soundBtn.set(pauseBtn.left, topY + bs + 8 * dens, pauseBtn.right, topY + 2 * bs + 8 * dens)
+        musicBtn.set(soundBtn.left, soundBtn.bottom + 8 * dens, soundBtn.right, soundBtn.bottom + 8 * dens + bs)
         drawButton(c, pauseBtn)
         drawButton(c, soundBtn)
+        drawButton(c, musicBtn)
 
         // pauza nyşany
         val px = pauseBtn.centerX()
@@ -643,6 +661,24 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             ui.color = 0xFFFF6B5A.toInt()
             c.drawLine(sx + 4 * dens, sy - 5 * dens, sx + 12 * dens, sy + 5 * dens, ui)
             c.drawLine(sx + 4 * dens, sy + 5 * dens, sx + 12 * dens, sy - 5 * dens, ui)
+        }
+
+        // saz nyşany
+        val mx = musicBtn.centerX()
+        val my = musicBtn.centerY()
+        ui.style = Paint.Style.FILL
+        ui.color = Color.WHITE
+        tmpRect.set(mx - 8 * dens, my + 2 * dens, mx + 1 * dens, my + 9 * dens)
+        c.drawOval(tmpRect, ui)
+        c.drawRect(mx - 1 * dens, my - 10 * dens, mx + 1 * dens, my + 6 * dens, ui)
+        ui.style = Paint.Style.STROKE
+        ui.strokeCap = Paint.Cap.ROUND
+        ui.strokeWidth = 2 * dens
+        c.drawLine(mx + 1 * dens, my - 9 * dens, mx + 8 * dens, my - 3 * dens, ui)
+        if (!musicOn) {
+            ui.color = 0xFFFF6B5A.toInt()
+            c.drawLine(mx + 4 * dens, my - 5 * dens, mx + 12 * dens, my + 5 * dens, ui)
+            c.drawLine(mx + 4 * dens, my + 5 * dens, mx + 12 * dens, my - 5 * dens, ui)
         }
         ui.style = Paint.Style.FILL
     }
