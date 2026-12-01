@@ -98,6 +98,7 @@ android {
         getByName("main") {
             manifest.srcFile("AndroidManifest.xml")
             java.setSrcDirs(listOf("src"))
+            assets.setSrcDirs(listOf("assets"))
         }
     }
 
@@ -106,6 +107,10 @@ android {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("debug")
         }
+    }
+
+    androidResources {
+        noCompress += "mp3"
     }
 
     lint {
