@@ -593,9 +593,9 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
     private fun drawHud(c: Canvas) {
         val pad = 14 * dens
         val topY = max(topInset.toFloat(), 24 * dens) + 8 * dens
-        drawText(c, "FLAPPY", pad, topY + 24 * dens, 22f, 0xFF8FE3FF.toInt(), cInk, Paint.Align.LEFT)
-        drawText(c, "KOTLIN", pad, topY + 48 * dens, 22f, 0xFFFFA85A.toInt(), cInk, Paint.Align.LEFT)
-        drawText(c, "SCORE: $score", viewW / 2f, topY + 32 * dens, 20f, Color.WHITE, cInk)
+        drawText(c, "DAYKHAN", pad, topY + 24 * dens, 22f, 0xFF8FE3FF.toInt(), cInk, Paint.Align.LEFT)
+        drawText(c, "PRO", pad, topY + 48 * dens, 22f, 0xFFFFA85A.toInt(), cInk, Paint.Align.LEFT)
+        drawText(c, "UTUK: $score", viewW / 2f, topY + 32 * dens, 20f, Color.WHITE, cInk)
 
         val bs = 40 * dens
         pauseBtn.set(viewW - pad - bs, topY, viewW - pad, topY + bs)
@@ -661,13 +661,13 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         val cx = viewW / 2f
         when (state) {
             State.READY -> {
-                drawText(c, "TAP TO FLY", cx, viewH * 0.60f, 26f, Color.WHITE, cInk)
-                if (best > 0) drawText(c, "BEST: $best", cx, viewH * 0.60f + 34 * dens, 18f, 0xFFFFE08A.toInt(), cInk)
+                drawText(c, "UÇMAK ÜÇIN BAS", cx, viewH * 0.60f, 26f, Color.WHITE, cInk)
+                if (best > 0) drawText(c, "ÝOKARY UTUK: $best", cx, viewH * 0.60f + 34 * dens, 18f, 0xFFFFE08A.toInt(), cInk)
             }
             State.PAUSED -> {
                 dim(c)
-                drawText(c, "PAUSED", cx, viewH * 0.46f, 34f, Color.WHITE, cInk)
-                drawText(c, "TAP TO RESUME", cx, viewH * 0.46f + 40 * dens, 18f, 0xFFFFE08A.toInt(), cInk)
+                drawText(c, "OÝUN SAKLANDY", cx, viewH * 0.46f, 34f, Color.WHITE, cInk)
+                drawText(c, "DOWAM ETMEK ÜÇIN BAS", cx, viewH * 0.46f + 40 * dens, 18f, 0xFFFFE08A.toInt(), cInk)
             }
             State.OVER -> {
                 if (overTime > 0.4f) {
@@ -684,11 +684,11 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
                     ui.color = 0xFFE8C98A.toInt()
                     c.drawRoundRect(tmpRect, 10 * dens, 10 * dens, ui)
                     val panel = 0xFFE8C98A.toInt()
-                    drawText(c, "GAME OVER", cx, t + 50 * dens, 30f, 0xFFE8402F.toInt(), cInk)
-                    drawText(c, "SCORE  $score", cx, t + 98 * dens, 22f, 0xFF4A3560.toInt(), panel)
-                    drawText(c, "BEST  $best", cx, t + 134 * dens, 22f, 0xFF4A3560.toInt(), panel)
+                    drawText(c, "OÝUN GUTARDY!", cx, t + 50 * dens, 30f, 0xFFE8402F.toInt(), cInk)
+                    drawText(c, "UTUK  $score", cx, t + 98 * dens, 22f, 0xFF4A3560.toInt(), panel)
+                    drawText(c, "ÝOKARY UTUK  $best", cx, t + 134 * dens, 22f, 0xFF4A3560.toInt(), panel)
                     if (((time * 2f).toInt() and 1) == 0) {
-                        drawText(c, "TAP TO RETRY", cx, t + 184 * dens, 18f, 0xFF2F8A2B.toInt(), panel)
+                        drawText(c, "GAÝTA OÝNAMAK ÜÇIN BAS", cx, t + 184 * dens, 18f, 0xFF2F8A2B.toInt(), panel)
                     }
                 }
             }
